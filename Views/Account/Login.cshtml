@@ -1,21 +1,22 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model POE_MVC_Part_1.Models.Login
 @{
     ViewData["Title"] = "Login";
 }
 
 <h2>Login</h2>
 
-<form method="post" action="/Account/Login">
-    <label>Username</label><br />
-    <input type="text" name="username" placeholder="Enter Username" /><br/><br/>
+<form asp-action="Login" method="post">
+    <label>Username</label>
+    <input type="text" asp-for="username" placeholder="Enter Username" required />
+    <span asp-validation-for="username"></span>
 
-    <label>Password</label><br />
-    <input type="password" name="password" placeholder="Enter Password" /><br/><br/>
+    <label>Password</label>
+    <input type="password" asp-for="password" placeholder="Enter Password" required />
+    <span asp-validation-for="password"></span>
 
     <label>Select Role</label><br />
-    <select name="role">
+    <select asp-for="role">
+        <option>Select Role</option>
         <option value="Lecturer">Lecturer</option>
         <option value="PC">Program Coordinator</option>
         <option value="PM">Program Manager</option>

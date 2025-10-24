@@ -1,71 +1,137 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿
+@model IEnumerable<POE_MVC_Part_1.Models.Claims>
+
 @{
     ViewData["Title"] = "My Claims";
+
+
+    string? role = ViewData["role"].ToString();
 }
 
 <h2>My Claims</h2>
 
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
 
-<table border="1" cellpadding="5">
-    <tr>
-        <th>Month</th>
-        <th>Total Hours</th>
-        <th>Hourly Rate</th>
-        <th>Total Amount</th>
-        <th>Status</th>
-        <th>Document</th>
-        <th>Action</th>
-    </tr>
-    <tr>
-        <td>June</td>
-        <td>67</td>
-        <td>100</td>
-        <td>6700</td>
-        <td>Pending</td>
-        <td>claim1.pdf</td>
-        <td>
-            <a href="/Claims/Details"> 
-                cancel
-            </a>
-            <a href="/Claims/MyClaims">
-                Edit
-            </a>
-        </td>
-    </tr>
-    <tr>
-        <td>August</td>
-        <td>6</td>
-        <td>100</td>
-        <td>600</td>
-        <td>Approved</td>
-        <td>claim4.pdf</td>
-        <td>
-            <a href="/Claims/Details">
-                cancel
-            </a>
-            <a href="/Claims/MyClaims">
-                Edit
-            </a>
-        </td>
-    </tr>
-    <tr>
-        <td>November</td>
-        <td>11</td>
-        <td>100</td>
-        <td>1100</td>
-        <td>Rejected</td>
-        <td>claim2.pdf</td>
-        <td>
-            <a href="/Claims/Details">
-                cancel
-            </a>
-            <a href="/Claims/MyClaims">
-                Edit
-            </a>
-        </td>
-    </tr>
+@if (role == "Lecturer")
+{
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Month</th>
+            <th>Hours</th>
+            <th>Rate</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Document</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var claim in Model)
+        {
+            <tr>
+                <td>@claim.month</td>
+                <td>@claim.hours</td>
+                <td>@claim.rate</td>
+                <td>@claim.totalAmount</td>
+                <td>@claim.status</td>
+                <td>@claim.documentName</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@claim.ClaimId">View</a>
+                </td>
+            </tr>
+        }
+    </tbody>
 </table>
 
+    <a href="/Account/Lecturer" class="btn btn-secondary">Back to Dashboard</a>
+}
+else if (role == "PC")
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Month</th>
+                <th>Hours</th>
+                <th>Rate</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Document</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var claim in Model)
+            {
+                <tr>
+                    <td>@claim.month</td>
+                    <td>@claim.hours</td>
+                    <td>@claim.rate</td>
+                    <td>@claim.totalAmount</td>
+                    <td>@claim.status</td>
+                    <td>@claim.documentName</td>
+                    <td>
+                        <form asp-action="PreApprove" method="post" >
+                            <input type="hidden" name="claimId"  value="@claim.ClaimId" />
+                            <select name="status" required>
+                                <option value="">-- Select --</option>
+                                <option value="Pre-Approved">Pre-Approve</option>
+                                <option value="Flagged for Review">Flag for Review</option>
+                            </select>
+                            <button type="submit">Save</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a href="/Account/ProgramCoordinator" class="btn btn-secondary">Back to Dashboard</a>
+
+}else if (role=="PM")
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Month</th>
+                <th>Hours</th>
+                <th>Rate</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Document</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var claim in Model)
+            {
+                <tr>
+                    <td>@claim.month</td>
+                    <td>@claim.hours</td>
+                    <td>@claim.rate</td>
+                    <td>@claim.totalAmount</td>
+                    <td>@claim.status</td>
+                    <td>@claim.documentName</td>
+                    <td>
+                        <form asp-action="Approve" method="post">
+                            <input type="hidden" name="claimId" value="@claim.ClaimId" />
+                            <select name="status" required>
+                                <option value="">-- Select --</option>
+                                <option value="Approved">Approve</option>
+                                <option value="Rejected">Reject</option>
+                            </select>
+                            <button type="submit">Save</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a href="/Account/ProgramManager" class="btn btn-secondary">Back to Dashboard</a>
+    
+}
 

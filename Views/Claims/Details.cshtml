@@ -1,25 +1,17 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model POE_MVC_Part_1.Models.Claims
 @{
     ViewData["Title"] = "Claim Details";
 }
 
 <h2>Claim Details</h2>
 
-@if (ViewBag.month != null)
-{
-    <p><strong>Month:</strong> @ViewBag.month</p>
-    <p><strong>Hours Worked:</strong> @ViewBag.hours</p>
-    <p><strong>Hourly Rate:</strong> @ViewBag.rate</p>
-    <p><strong>Total Amount:</strong> @ViewBag.total</p>
-    <p><strong>Status:</strong> @ViewBag.status</p>
-    <p><strong>Document:</strong> @ViewBag.document</p>
-}
-else
-{
-    <p>No claim selected.</p>
-}
+<p><strong>Month:</strong> @Model.month</p>
+<p><strong>Hours Worked:</strong> @Model.hours</p>
+<p><strong>Hourly Rate:</strong> @Model.rate</p>
+<p><strong>Total Amount:</strong> @Model.totalAmount</p>
+<p><strong>Status:</strong> @Model.status</p>
+<p><strong>Document:</strong> @Model.documentName</p>
 
-<button onclick="window.location.href='/Claims/MyClaims'">Back to My Claims</button>
+<br />
+<a href="/Claims/MyClaims" class="btn btn-secondary">Back to My Claims</a>
 
