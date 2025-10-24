@@ -5,7 +5,7 @@ namespace POE_MVC_Part_1.Models
     public class Claims
     {
         [Key]
-        public int ClaimId { get; set; }
+        public int ClaimId { ; set; }
 
         [Required(ErrorMessage = "Month is required.")]
         [StringLength(30)]

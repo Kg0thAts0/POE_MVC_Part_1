@@ -84,7 +84,7 @@ namespace POE_MVC_Part_1.Controllers
 
 
             Console.WriteLine("gets role: "+HttpContext.Session.GetString("role"));
-            ViewData["role"] = HttpContext.Session.GetString("");
+            ViewData["role"] = HttpContext.Session.GetString("role");
 
 
             claim_query query = new claim_query();
