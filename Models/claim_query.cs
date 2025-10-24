@@ -202,7 +202,7 @@ namespace POE_MVC_Part_1.Models
             bool updated = false;
             try
             {
-                using (SqlConnection connect = new SqlConnection())
+                using (SqlConnection connect = new SqlConnection(connection_string))
                 {
                     connect.Open();
                     string query = @"UPDATE Claims SET STATUS = @status WHERE CLAIMID = @id";

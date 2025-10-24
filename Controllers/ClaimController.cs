@@ -117,7 +117,7 @@ namespace POE_MVC_Part_1.Controllers
 
 
             Console.WriteLine("ID : "+claimId);
-            Console.WriteLine("statusD : " + status);
+            Console.WriteLine(" : " + status);
 
             try
             {
