@@ -53,10 +53,14 @@ namespace POE_MVC_Part_1.Controllers
                 else if (role == "PM")
                     return RedirectToAction("ProgramManager");
                 else if (role == "HR")
-                    return RedirectToAction("HR", "Account");
+                    return RedirectToAction("HR");
                 else
                     return RedirectToAction("Login");
             }
+
+            //Log login event
+            claim_query query = new claim_query();
+            query.log_action(role, $"User '{username}' logged in as {role}");
 
             ViewBag.Error = "Invalid username or password.";
             return View();

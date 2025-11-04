@@ -14,11 +14,11 @@ namespace POE_MVC_Part_1.Controllers
         {
             claim_query query = new claim_query();
             List<Claims> approvedClaims = query.get_approved_claims();
-
+            Register r = new Register();
             var reportList = approvedClaims.Select(c => new Report
             {
                 ClaimId = c.ClaimId,
-                LecturerName = "Lecturer " + c.ClaimId,
+                LecturerName = r.name,
                 Month = c.month,
                 HoursWorked = c.hours,
                 HourlyRate = c.rate,
@@ -26,7 +26,6 @@ namespace POE_MVC_Part_1.Controllers
                 ApprovedDate = DateTime.Now
             }).ToList();
 
-            // Log report generation
             string role = HttpContext.Session.GetString("role");
             query.log_action(role, "Viewed Approved Claims Report");
 
@@ -80,6 +79,26 @@ namespace POE_MVC_Part_1.Controllers
                 query.log_action(role, "Downloaded Approved Claims Report PDF");
 
                 return File(stream.ToArray(), "application/pdf", "ApprovedClaimsReport.pdf");
+            }
+        }
+
+        [HttpGet]
+        public IActionResult ViewLog()
+        {
+            string role = HttpContext.Session.GetString("role");
+            claim_query query = new claim_query();
+
+            //Only HR can view system logs
+            if (role == "HR")
+            {
+                var logs = query.get_all_logs();
+                query.log_action(role, "Viewed system activity logs");
+                return View(logs);
+            }
+            else
+            {
+                TempData["Message"] = "Access denied. Only HR can view system logs.";
+                return RedirectToAction("ApprovedClaimsReport");
             }
         }
     }

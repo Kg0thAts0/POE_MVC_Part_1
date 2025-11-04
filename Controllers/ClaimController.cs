@@ -78,19 +78,17 @@ namespace POE_MVC_Part_1.Controllers
         }
 
         // GET: /Claims/MyClaims
-        [HttpGet]
+       [HttpGet]
         public IActionResult MyClaims()
         {
-
-
-            Console.WriteLine("gets role: "+HttpContext.Session.GetString("role"));
+            Console.WriteLine("gets role: " + HttpContext.Session.GetString("role"));
             ViewData["role"] = HttpContext.Session.GetString("role");
-
 
             claim_query query = new claim_query();
             List<Claims> claim = query.get_all_claims();
             return View(claim);
         }
+
 
         //  GET: /Claims/Details
         [HttpGet]
@@ -114,10 +112,8 @@ namespace POE_MVC_Part_1.Controllers
             claim_query query = new claim_query();
             bool success = false;
 
-
-
             Console.WriteLine("ID : "+claimId);
-            Console.WriteLine("statusD : " + status);
+            Console.WriteLine("status : " + status);
 
             try
             {
@@ -130,6 +126,10 @@ namespace POE_MVC_Part_1.Controllers
                 TempData["Message"] = $"Error updating claim status: {ex.Message}";
                 return RedirectToAction("MyClaims");
             }
+
+            //logging action
+            string role = HttpContext.Session.GetString("role");
+            query.log_action(role, $"Pre-Approved claim ID {claimId}");
 
             // Displaying success or error message after redirect
             TempData["Message"] = success
@@ -158,6 +158,10 @@ namespace POE_MVC_Part_1.Controllers
                 TempData["Message"] = $"Error updating final approval status: {ex.Message}";
                 return RedirectToAction("MyClaims");
             }
+
+            //logging action
+            string role = HttpContext.Session.GetString("role");
+            query.log_action(role, $"Approved claim ID {claimId}");
 
             // Storing the message in TempData to display after redirect
             TempData["Message"] = success

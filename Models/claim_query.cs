@@ -274,7 +274,7 @@ namespace POE_MVC_Part_1.Models
                         month = reader["MONTH"].ToString(),
                         hours = Convert.ToInt32(reader["HOURS"]),
                         rate = Convert.ToDecimal(reader["RATE"]),
-                        totalAmount = Convert.ToDecimal(reader["TOTALAMOULNT"]),
+                        totalAmount = Convert.ToDecimal(reader["TOTALAMOUNT"]),
                         documentName = reader["DOCUMENTNAME"].ToString(),
                         status = reader["STATUS"].ToString()
                     });
@@ -283,20 +283,98 @@ namespace POE_MVC_Part_1.Models
 
             return approvedClaims;
         }
-        //activity logging
-        public void log_action(string role, string action)
+
+        //ACTIVITY LOG
+        //Method to create the ActivityLog table if it doesn't exist
+        public void create_activity_log_table()
         {
-            using (SqlConnection con = new SqlConnection(connection_string))
+            try
             {
-                string query = @"INSERT INTO ActivityLog (UserRole, ActionPerformed, Timestamp) 
-                                VALUES (@role, @action, @time);";
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@role", role);
-                cmd.Parameters.AddWithValue("@action", action);
-                cmd.Parameters.AddWithValue("@time", DateTime.Now);
-                con.Open();
-                cmd.ExecuteNonQuery();
+                using (SqlConnection connect = new SqlConnection(connection_string))
+                {
+                    connect.Open();
+                    string query = @"CREATE TABLE ActivityLog(
+                                    LogID INT IDENTITY(1,1) PRIMARY KEY,
+                                    UserRole VARCHAR(50),
+                                    ActionPerformed VARCHAR(255),
+                                    Timestamp DATETIME
+                                 );";
+
+                    using (SqlCommand cmd = new SqlCommand(query, connect))
+                    {
+                        cmd.ExecuteNonQuery();
+                        Console.WriteLine("ActivityLog table created or already exists.");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error creating ActivityLog table: " + ex.Message);
             }
         }
+
+        //Method to record any user action in the log
+        public void log_action(string role, string action)
+        {
+            try
+            {
+                using (SqlConnection connect = new SqlConnection(connection_string))
+                {
+                    connect.Open();
+                    string query = @"INSERT INTO ActivityLog (UserRole, ActionPerformed, Timestamp)
+                                VALUES (@role, @action, @time);";
+
+                    using (SqlCommand cmd = new SqlCommand(query, connect))
+                    {
+                        cmd.Parameters.AddWithValue("@role", role);
+                        cmd.Parameters.AddWithValue("@action", action);
+                        cmd.Parameters.AddWithValue("@time", DateTime.Now);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                Console.WriteLine("Logged activity: " + action);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error logging activity: " + ex.Message);
+            }
+        }
+
+
+        // ✅ Method to retrieve all logged actions (only for HR)
+        public List<ActivityLog> get_all_logs()
+        {
+            List<ActivityLog> logs = new List<ActivityLog>();
+            try
+            {
+                using (SqlConnection connect = new SqlConnection(connection_string))
+                {
+                    connect.Open();
+                    string query = @"SELECT * FROM ActivityLog ORDER BY Timestamp DESC";
+
+                    using (SqlCommand cmd = new SqlCommand(query, connect))
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            logs.Add(new ActivityLog
+                            {
+                                LogID = Convert.ToInt32(reader["LogID"]),
+                                UserRole = reader["UserRole"].ToString(),
+                                ActionPerformed = reader["ActionPerformed"].ToString(),
+                                Timestamp = Convert.ToDateTime(reader["Timestamp"])
+                            });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error fetching logs: " + ex.Message);
+            }
+            return logs;
+        }
+
+
     }
 }
