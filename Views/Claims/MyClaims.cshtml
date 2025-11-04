@@ -15,6 +15,15 @@
     <div class="alert alert-success">@TempData["SuccessMessage"]</div>
 }
 
+@if (role == "PM" || role == "HR")
+{
+    <div class="text-end mb-3">
+        <a href="/Report/ApprovedClaimsReport" class="btn btn-primary">
+            <i class="fa fa-file-pdf"></i> Generate Approved Claims Report
+        </a>
+    </div>
+}
+
 @if (role == "Lecturer")
 {
 <table class="table table-bordered">

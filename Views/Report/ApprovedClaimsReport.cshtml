@@ -1,0 +1,64 @@
+﻿@model IEnumerable<POE_MVC_Part_1.Models.Report>
+
+@{
+    ViewData["Title"] = "Approved Claims Report";
+    string? role = ViewData["role"].ToString();
+}
+
+<h2 class="text-center mb-4">Approved Claims Report</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success text-center">@TempData["SuccessMessage"]</div>
+}
+
+@if (Model == null || !Model.Any())
+{
+    <p class="text-center text-muted">No approved claims found.</p>
+}
+else
+{
+    <table class="table table-bordered table-striped mt-3">
+        <thead class="table-dark">
+            <tr>
+                <th>Claim ID</th>
+                <th>Lecturer Name</th>
+                <th>Month</th>
+                <th>Hours Worked</th>
+                <th>Hourly Rate (R)</th>
+                <th>Total Amount (R)</th>
+                <th>Status</th>
+                <th>Approved Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var claim in Model)
+            {
+                <tr>
+                    <td>@claim.ClaimId</td>
+                    <td>@claim.LecturerName</td>
+                    <td>@claim.Month</td>
+                    <td>@claim.HoursWorked</td>
+                    <td>@claim.HourlyRate</td>
+                    <td>@claim.TotalAmount</td>
+                    <td>@claim.Status</td>
+                    <td>@claim.ApprovedDate.ToString("yyyy-MM-dd")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="text-end mt-4">
+        <a href="/Report/GeneratePDF" class="btn btn-primary">
+            <i class="fa fa-file-pdf"></i> Download PDF
+        </a>
+        @if (role == "HR")
+        {
+            <a href="/Account/HR" class="btn btn-secondary">Back to Dashboard</a>
+        }
+        else if (role == "PM")
+        {
+            <a href="/Account/PM" class="btn btn-secondary">Back to Dashboard</a>
+        }
+    </div>
+}

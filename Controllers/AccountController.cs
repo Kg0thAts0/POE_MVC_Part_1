@@ -52,6 +52,8 @@ namespace POE_MVC_Part_1.Controllers
                     return RedirectToAction("ProgramCoordinator");
                 else if (role == "PM")
                     return RedirectToAction("ProgramManager");
+                else if (role == "HR")
+                    return RedirectToAction("HR", "Account");
                 else
                     return RedirectToAction("Login");
             }
@@ -80,6 +82,12 @@ namespace POE_MVC_Part_1.Controllers
        
         // Logout
         public IActionResult Logout()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public IActionResult HR()
         {
             return View();
         }

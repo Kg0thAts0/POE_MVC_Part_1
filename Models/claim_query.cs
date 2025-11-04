@@ -253,5 +253,50 @@ namespace POE_MVC_Part_1.Models
             }
             return updated;
         }
+
+        //Dedicated method to retrieve only approved claims
+        public List<Claims> get_approved_claims()
+        {
+            List<Claims> approvedClaims = new List<Claims>();
+
+            using (SqlConnection con = new SqlConnection(connection_string))
+            {
+                string query = @"SELECT * FROM CLAIMS WHERE status = 'Approved';";
+                SqlCommand get_approved = new SqlCommand(query, con);
+                con.Open();
+                SqlDataReader reader = get_approved.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    approvedClaims.Add(new Claims
+                    {
+                        ClaimId = Convert.ToInt32(reader["CLAIMID"]),
+                        month = reader["MONTH"].ToString(),
+                        hours = Convert.ToInt32(reader["HOURS"]),
+                        rate = Convert.ToDecimal(reader["RATE"]),
+                        totalAmount = Convert.ToDecimal(reader["TOTALAMOULNT"]),
+                        documentName = reader["DOCUMENTNAME"].ToString(),
+                        status = reader["STATUS"].ToString()
+                    });
+                }
+            }
+
+            return approvedClaims;
+        }
+        //activity logging
+        public void log_action(string role, string action)
+        {
+            using (SqlConnection con = new SqlConnection(connection_string))
+            {
+                string query = @"INSERT INTO ActivityLog (UserRole, ActionPerformed, Timestamp) 
+                                VALUES (@role, @action, @time);";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@role", role);
+                cmd.Parameters.AddWithValue("@action", action);
+                cmd.Parameters.AddWithValue("@time", DateTime.Now);
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
     }
 }
