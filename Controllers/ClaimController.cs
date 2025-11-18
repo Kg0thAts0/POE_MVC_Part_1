@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using System.Data;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using POE_MVC_Part_1.Models;
 
@@ -72,6 +73,8 @@ namespace POE_MVC_Part_1.Controllers
                 {
                     ModelState.AddModelError("DocumentFile", "Please upload a supporting document.");
                 }
+                //logging action
+                query.log_action(HttpContext.Session.GetString("role"), "Submitted claim");
             }
 
             return View(claim);
@@ -81,7 +84,7 @@ namespace POE_MVC_Part_1.Controllers
        [HttpGet]
         public IActionResult MyClaims()
         {
-            Console.WriteLine("gets role: " + HttpContext.Session.GetString("role"));
+            Console.WriteLine("gets role (claim): " + HttpContext.Session.GetString("role"));
             ViewData["role"] = HttpContext.Session.GetString("role");
 
             claim_query query = new claim_query();
@@ -128,8 +131,8 @@ namespace POE_MVC_Part_1.Controllers
             }
 
             //logging action
-            string role = HttpContext.Session.GetString("role");
-            query.log_action(role, $"Pre-Approved claim ID {claimId}");
+            HttpContext.Session.GetString("role");
+            query.log_action("role",$"Pre-Approved claim ID {claimId}");
 
             // Displaying success or error message after redirect
             TempData["Message"] = success
@@ -160,8 +163,8 @@ namespace POE_MVC_Part_1.Controllers
             }
 
             //logging action
-            string role = HttpContext.Session.GetString("role");
-            query.log_action(role, $"Approved claim ID {claimId}");
+            //HttpContext.Session.GetString("role");
+            query.log_action(HttpContext.Session.GetString("role"), $"Approved claim ID {claimId}");
 
             // Storing the message in TempData to display after redirect
             TempData["Message"] = success

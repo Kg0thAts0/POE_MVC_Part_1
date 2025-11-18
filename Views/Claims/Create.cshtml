@@ -20,6 +20,10 @@
     <input asp-for="rate" class="form-control" step="10.00" placeholder="Enter hourly rate" />
     <span asp-validation-for="rate" class="text-danger"></span>
 
+    @* <label asp-for="totalAmount"></label>
+    <input asp-for="totalAmount" id="totalAmount" readonly="styled-input" />
+    <span asp-validation-for="totalAmount" class="text-danger"></span> *@
+
     <label asp-for="DocumentFile">Upload Supporting Document</label>
     <input asp-for="DocumentFile" type="file" accept=".pdf,.txt,.docx,.xlsx" placeholder="e.g.timesheet.pdf" />
     <span asp-validation-for="DocumentFile" class="text-danger"></span>

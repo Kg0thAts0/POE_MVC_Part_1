@@ -1,0 +1,19 @@
+<html>
+<head>
+<meta charset ="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Javascript Example </title>
+
+<script>
+function myfun(){
+document.getElementById(Rhu).innerHTML="Welcome to Javascript.";
+}
+</script>
+
+</head>
+<body>
+<h2> DIS JavaScript Lesson</h2>
+<p id="Rhu"> A paragraph </p>
+<button type="button" onclick="myfun()"> Try me!! </button>
+</body>
+</html>

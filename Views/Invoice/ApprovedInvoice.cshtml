@@ -1,0 +1,42 @@
+﻿@model List<POE_MVC_Part_1.Models.Claims>
+
+<h2>Approved Claims Invoice</h2>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-warning">No approved claims found.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Month</th>
+                <th>Hours Worked</th>
+                <th>Rate</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.month</td>
+                    <td>@item.hours</td>
+                    <td>R @item.rate</td>
+                    <td><strong>R @item.totalAmount</strong></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <hr />
+
+    <h4>
+        Total Payout:
+        <strong>R @Model.Sum(x => x.totalAmount)</strong>
+    </h4>
+
+    <a class="btn btn-success" href="/Invoice/DownloadInvoicePDF">Download Invoice PDF</a>
+}
+<a href="/Account/HR" class="btn btn-secondary">Back to Dashboard</a>

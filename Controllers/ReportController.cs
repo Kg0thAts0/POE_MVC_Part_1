@@ -15,10 +15,12 @@ namespace POE_MVC_Part_1.Controllers
             claim_query query = new claim_query();
             List<Claims> approvedClaims = query.get_approved_claims();
             Register r = new Register();
+            string email = HttpContext.Session.GetString("email");
+            string lecturerName = query.get_lecturer_name(email);
             var reportList = approvedClaims.Select(c => new Report
             {
                 ClaimId = c.ClaimId,
-                LecturerName = r.name,
+                LecturerName = lecturerName,
                 Month = c.month,
                 HoursWorked = c.hours,
                 HourlyRate = c.rate,
@@ -26,8 +28,9 @@ namespace POE_MVC_Part_1.Controllers
                 ApprovedDate = DateTime.Now
             }).ToList();
 
-            string role = HttpContext.Session.GetString("role");
-            query.log_action(role, "Viewed Approved Claims Report");
+            Console.WriteLine("gets role (hr): " + HttpContext.Session.GetString("role"));
+            ViewData["role"] = HttpContext.Session.GetString("role");
+            //query.log_action(role, "Viewed Approved Claims Report");
 
             return View(reportList);
         }
@@ -52,9 +55,10 @@ namespace POE_MVC_Part_1.Controllers
                 pdfDoc.Add(new Paragraph("\nGenerated on: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), textFont));
                 pdfDoc.Add(new Paragraph("\n"));
 
-                PdfPTable table = new PdfPTable(6);
+                PdfPTable table = new PdfPTable(7);
                 table.WidthPercentage = 100;
                 table.AddCell("Claim ID");
+                table.AddCell("Name");
                 table.AddCell("Month");
                 table.AddCell("Hours");
                 table.AddCell("Rate (R)");
@@ -63,7 +67,11 @@ namespace POE_MVC_Part_1.Controllers
 
                 foreach (var claim in approvedClaims)
                 {
+                    string email = HttpContext.Session.GetString("email");
+                    string lecturerName = query.get_lecturer_name(email);
+
                     table.AddCell(claim.ClaimId.ToString());
+                    table.AddCell(lecturerName);
                     table.AddCell(claim.month);
                     table.AddCell(claim.hours.ToString());
                     table.AddCell(claim.rate.ToString("F2"));
@@ -79,26 +87,6 @@ namespace POE_MVC_Part_1.Controllers
                 query.log_action(role, "Downloaded Approved Claims Report PDF");
 
                 return File(stream.ToArray(), "application/pdf", "ApprovedClaimsReport.pdf");
-            }
-        }
-
-        [HttpGet]
-        public IActionResult ViewLog()
-        {
-            string role = HttpContext.Session.GetString("role");
-            claim_query query = new claim_query();
-
-            //Only HR can view system logs
-            if (role == "HR")
-            {
-                var logs = query.get_all_logs();
-                query.log_action(role, "Viewed system activity logs");
-                return View(logs);
-            }
-            else
-            {
-                TempData["Message"] = "Access denied. Only HR can view system logs.";
-                return RedirectToAction("ApprovedClaimsReport");
             }
         }
     }

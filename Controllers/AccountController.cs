@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Buffers;
+using Microsoft.AspNetCore.Mvc;
 using POE_MVC_Part_1.Models;
 
 namespace POE_MVC_Part_1.Controllers

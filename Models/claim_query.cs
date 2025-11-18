@@ -173,7 +173,7 @@ namespace POE_MVC_Part_1.Models
                             {
                                 // Populating the claim list with the data from the reader
                                claims.Add(new Claims
-                                {
+                               {
                                     month = finds["MONTH"].ToString(),
                                     hours = Convert.ToInt32(finds["HOURS"]),
                                     rate = Convert.ToDecimal(finds["RATE"]),
@@ -184,6 +184,7 @@ namespace POE_MVC_Part_1.Models
                             }
                         }
                     }
+                    connect.Close();
                 }
             }
             catch (Exception ex)
@@ -215,6 +216,7 @@ namespace POE_MVC_Part_1.Models
                         int rows = update.ExecuteNonQuery();
                         updated = rows > 0;
                     }
+                    connect.Close();
                 }
             }
             catch (Exception ex)
@@ -245,6 +247,7 @@ namespace POE_MVC_Part_1.Models
                         int rows = command.ExecuteNonQuery();
                         updated = rows > 0;
                     }
+                    connect.Close();
                 }
             }
             catch (Exception e)
@@ -259,11 +262,11 @@ namespace POE_MVC_Part_1.Models
         {
             List<Claims> approvedClaims = new List<Claims>();
 
-            using (SqlConnection con = new SqlConnection(connection_string))
+            using (SqlConnection connect = new SqlConnection(connection_string))
             {
                 string query = @"SELECT * FROM CLAIMS WHERE status = 'Approved';";
-                SqlCommand get_approved = new SqlCommand(query, con);
-                con.Open();
+                SqlCommand get_approved = new SqlCommand(query, connect);
+                connect.Open();
                 SqlDataReader reader = get_approved.ExecuteReader();
 
                 while (reader.Read())
@@ -279,40 +282,55 @@ namespace POE_MVC_Part_1.Models
                         status = reader["STATUS"].ToString()
                     });
                 }
+                connect.Close();
             }
 
             return approvedClaims;
+        }
+
+        //getting the lecture name
+        public string get_lecturer_name(string email)
+        {
+            if (string.IsNullOrEmpty(email))
+                return null;
+
+            string name = null;
+            using (SqlConnection con = new SqlConnection(connection_string))
+            {
+                string query = @"SELECT NAME FROM Register WHERE Email = @email";
+
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@email", email);
+
+                con.Open();
+                object result = cmd.ExecuteScalar();
+
+                if (result != null)
+                    name = result.ToString();
+            }
+
+            return name;
         }
 
         //ACTIVITY LOG
         //Method to create the ActivityLog table if it doesn't exist
         public void create_activity_log_table()
         {
-            try
+            using (SqlConnection connect = new SqlConnection(connection_string))
             {
-                using (SqlConnection connect = new SqlConnection(connection_string))
-                {
-                    connect.Open();
-                    string query = @"CREATE TABLE ActivityLog(
+                connect.Open();
+                string query = @"IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='ActivityLog' AND xtype='U')
+                                CREATE TABLE ActivityLog (
                                     LogID INT IDENTITY(1,1) PRIMARY KEY,
                                     UserRole VARCHAR(50),
                                     ActionPerformed VARCHAR(255),
-                                    Timestamp DATETIME
-                                 );";
+                                    Timestamp DATETIME DEFAULT GETDATE()
+                                );";
 
-                    using (SqlCommand cmd = new SqlCommand(query, connect))
-                    {
-                        cmd.ExecuteNonQuery();
-                        Console.WriteLine("ActivityLog table created or already exists.");
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Error creating ActivityLog table: " + ex.Message);
+                SqlCommand cmd = new SqlCommand(query, connect);
+                cmd.ExecuteNonQuery();
             }
         }
-
         //Method to record any user action in the log
         public void log_action(string role, string action)
         {
@@ -321,16 +339,16 @@ namespace POE_MVC_Part_1.Models
                 using (SqlConnection connect = new SqlConnection(connection_string))
                 {
                     connect.Open();
-                    string query = @"INSERT INTO ActivityLog (UserRole, ActionPerformed, Timestamp)
-                                VALUES (@role, @action, @time);";
+                    string query = @"INSERT INTO ActivityLog (UserRole, ActionPerformed)
+                                VALUES (@role, @action);";
 
                     using (SqlCommand cmd = new SqlCommand(query, connect))
                     {
                         cmd.Parameters.AddWithValue("@role", role);
                         cmd.Parameters.AddWithValue("@action", action);
-                        cmd.Parameters.AddWithValue("@time", DateTime.Now);
                         cmd.ExecuteNonQuery();
                     }
+                    connect.Close();
                 }
                 Console.WriteLine("Logged activity: " + action);
             }
@@ -341,40 +359,79 @@ namespace POE_MVC_Part_1.Models
         }
 
 
-        // ✅ Method to retrieve all logged actions (only for HR)
+        //Method to retrieve all logged actions (only for HR)
         public List<ActivityLog> get_all_logs()
         {
             List<ActivityLog> logs = new List<ActivityLog>();
-            try
-            {
-                using (SqlConnection connect = new SqlConnection(connection_string))
-                {
-                    connect.Open();
-                    string query = @"SELECT * FROM ActivityLog ORDER BY Timestamp DESC";
 
-                    using (SqlCommand cmd = new SqlCommand(query, connect))
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+            using (SqlConnection con = new SqlConnection(connection_string))
+            {
+                string query = @"SELECT LogID, UserRole, ActionPerformed, Timestamp FROM ActivityLog ORDER BY LogID DESC;";
+
+                SqlCommand cmd = new SqlCommand(query, con);
+
+                con.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    logs.Add(new ActivityLog
                     {
-                        while (reader.Read())
-                        {
-                            logs.Add(new ActivityLog
-                            {
-                                LogID = Convert.ToInt32(reader["LogID"]),
-                                UserRole = reader["UserRole"].ToString(),
-                                ActionPerformed = reader["ActionPerformed"].ToString(),
-                                Timestamp = Convert.ToDateTime(reader["Timestamp"])
-                            });
-                        }
-                    }
+                        LogID = Convert.ToInt32(reader["LogID"]),
+                        UserRole = reader["UserRole"].ToString(),
+                        ActionPerformed = reader["ActionPerformed"].ToString(),
+                        Timestamp = Convert.ToDateTime(reader["Timestamp"])
+                    });
                 }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Error fetching logs: " + ex.Message);
-            }
+
             return logs;
         }
 
+        //Delete log method
+        public void clear_logs()
+        {
+            using (SqlConnection con = new SqlConnection(connection_string))
+            {
+                string query = "DELETE FROM ActivityLog";
+                SqlCommand cmd = new SqlCommand(query, con);
+
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        // FETCH APPROVED CLAIMS FOR INVOICE
+        public List<Claims> GetApprovedClaimsForInvoice()
+        {
+            List<Claims> list = new List<Claims>();
+
+            using (SqlConnection connect = new SqlConnection(connection_string))
+            {
+                connect.Open();
+
+                string queryText = @"SELECT ClaimID, Month, Hours, Rate, TotalAmount, Status 
+                             FROM Claims
+                             WHERE Status = 'Approved'";
+
+                SqlCommand cmd = new SqlCommand(queryText, connect);
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    list.Add(new Claims
+                    {
+                        ClaimId = Convert.ToInt32(reader["ClaimID"]),
+                        month = reader["Month"].ToString(),
+                        hours = Convert.ToInt32(reader["Hours"]),
+                        rate = Convert.ToDecimal(reader["Rate"]),
+                        totalAmount = Convert.ToDecimal(reader["TotalAmount"]),
+                        status = reader["Status"].ToString()
+                    });
+                }
+            }
+            return list;
+        }
 
     }
 }
