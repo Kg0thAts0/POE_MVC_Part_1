@@ -418,7 +418,7 @@ namespace POE_MVC_Part_1.Models
                 SqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
-                {
+                
                     list.Add(new Claims
                     {
                         ClaimId = Convert.ToInt32(reader["ClaimID"]),
