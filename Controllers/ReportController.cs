@@ -14,23 +14,19 @@ namespace POE_MVC_Part_1.Controllers
         {
             claim_query query = new claim_query();
             List<Claims> approvedClaims = query.get_approved_claims();
-            Register r = new Register();
-            string email = HttpContext.Session.GetString("email");
-            string lecturerName = query.get_lecturer_name(email);
             var reportList = approvedClaims.Select(c => new Report
             {
                 ClaimId = c.ClaimId,
-                LecturerName = lecturerName,
                 Month = c.month,
                 HoursWorked = c.hours,
                 HourlyRate = c.rate,
+                documentName = c.documentName,
                 Status = c.status,
                 ApprovedDate = DateTime.Now
             }).ToList();
 
             Console.WriteLine("gets role (hr): " + HttpContext.Session.GetString("role"));
             ViewData["role"] = HttpContext.Session.GetString("role");
-            //query.log_action(role, "Viewed Approved Claims Report");
 
             return View(reportList);
         }
@@ -58,24 +54,22 @@ namespace POE_MVC_Part_1.Controllers
                 PdfPTable table = new PdfPTable(7);
                 table.WidthPercentage = 100;
                 table.AddCell("Claim ID");
-                table.AddCell("Name");
                 table.AddCell("Month");
                 table.AddCell("Hours");
                 table.AddCell("Rate (R)");
                 table.AddCell("Total (R)");
+                table.AddCell("Documents");
                 table.AddCell("Status");
 
                 foreach (var claim in approvedClaims)
                 {
-                    string email = HttpContext.Session.GetString("email");
-                    string lecturerName = query.get_lecturer_name(email);
 
                     table.AddCell(claim.ClaimId.ToString());
-                    table.AddCell(lecturerName);
                     table.AddCell(claim.month);
                     table.AddCell(claim.hours.ToString());
                     table.AddCell(claim.rate.ToString("F2"));
                     table.AddCell(claim.totalAmount.ToString("F2"));
+                    table.AddCell(claim.documentName);
                     table.AddCell(claim.status);
                 }
 
@@ -89,5 +83,27 @@ namespace POE_MVC_Part_1.Controllers
                 return File(stream.ToArray(), "application/pdf", "ApprovedClaimsReport.pdf");
             }
         }
+
+        [HttpGet]
+        public IActionResult DownloadDocument(string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName))
+                return NotFound("Document not found.");
+
+            string uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/uploads", fileName);
+
+            if (!System.IO.File.Exists(uploadPath))
+                return NotFound("File does not exist.");
+
+            // Determine MIME type
+            string contentType = "application/octet-stream";
+            new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider()
+                .TryGetContentType(uploadPath, out contentType);
+
+            byte[] fileBytes = System.IO.File.ReadAllBytes(uploadPath);
+
+            return File(fileBytes, contentType, fileName);
+        }
+
     }
 }

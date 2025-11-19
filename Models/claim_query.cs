@@ -264,11 +264,11 @@ namespace POE_MVC_Part_1.Models
 
             using (SqlConnection connect = new SqlConnection(connection_string))
             {
-                string query = @"SELECT * FROM CLAIMS WHERE status = 'Approved';";
+                string query = @"SELECT * FROM Claims WHERE status = 'Approved';";
                 SqlCommand get_approved = new SqlCommand(query, connect);
                 connect.Open();
                 SqlDataReader reader = get_approved.ExecuteReader();
-
+                
                 while (reader.Read())
                 {
                     approvedClaims.Add(new Claims
@@ -418,7 +418,7 @@ namespace POE_MVC_Part_1.Models
                 SqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
-                
+                {
                     list.Add(new Claims
                     {
                         ClaimId = Convert.ToInt32(reader["ClaimID"]),

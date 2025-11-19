@@ -10,6 +10,7 @@ namespace POE_MVC_Part_1.Models
         public int HoursWorked { get; set; }
         public decimal HourlyRate { get; set; }
         public decimal TotalAmount => HoursWorked * HourlyRate;
+        public string documentName { get; set; }
         public string Status { get; set; }
         public DateTime ApprovedDate { get; set; }
     }

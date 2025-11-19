@@ -22,11 +22,11 @@ else
         <thead class="table-dark">
             <tr>
                 <th>Claim ID</th>
-                <th>Lecturer Name</th>
                 <th>Month</th>
                 <th>Hours Worked</th>
                 <th>Hourly Rate (R)</th>
                 <th>Total Amount (R)</th>
+                <th>Documents</th>
                 <th>Status</th>
                 <th>Approved Date</th>
             </tr>
@@ -36,11 +36,24 @@ else
             {
                 <tr>
                     <td>@claim.ClaimId</td>
-                    <td>@claim.LecturerName</td>
                     <td>@claim.Month</td>
                     <td>@claim.HoursWorked</td>
                     <td>@claim.HourlyRate</td>
                     <td>@claim.TotalAmount</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(claim.documentName))
+                        {
+                            <a class="btn btn-sm btn-success"
+                               href="/Report/DownloadDocument?fileName=@claim.documentName"
+                               target="_blank">
+                                View File
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="text-muted">No File</span>
+                        }
+                    </td>
                     <td>@claim.Status</td>
                     <td>@claim.ApprovedDate.ToString("yyyy-MM-dd")</td>
                 </tr>

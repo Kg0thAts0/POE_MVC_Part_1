@@ -1,0 +1,31 @@
+﻿@model POE_MVC_Part_1.Models.Register
+@{
+    ViewData["Title"] = "Edit User";
+}
+
+<h2>Edit User Information</h2>
+
+<form asp-action="EditUser" method="post">
+
+    <input type="hidden" asp-for="Id" />
+
+    <label>Name</label>
+    <input asp-for="name" class="form-control" />
+    <br />
+
+    <label>Email</label>
+    <input asp-for="email" class="form-control" />
+    <br />
+
+    <label>Role</label>
+    <select asp-for="role" class="form-control">
+        <option value="Lecturer">Lecturer</option>
+        <option value="HR">HR</option>
+        <option value="PC">PC</option>
+        <option value="PM">PM</option>
+    </select>
+    <br />
+
+    <button type="submit" class="btn btn-success">Save Changes</button>
+    <a href="/HrUsers/ManageUser" class="btn btn-secondary">Cancel</a>
+</form>

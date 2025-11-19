@@ -143,5 +143,95 @@ namespace POE_MVC_Part_1.Models
             }
             return found;
         }
+
+        //User Information editting
+        public List<Register> GetAllRecords()
+        {
+            List<Register> record = new List<Register>();
+
+            try
+            {
+                using (SqlConnection connect = new SqlConnection(connection_string))
+                {
+                    connect.Open();
+
+                    string select_query = @"SELECT * FROM Register";
+
+                    using (SqlCommand get_record = new SqlCommand(select_query, connect))
+                    {
+                        using (SqlDataReader reader = get_record.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                record.Add(new Register
+                                {
+                                    Id = Convert.ToInt32(reader["REGISTERID"]),
+                                    name = reader["NAME"].ToString(),
+                                    email = reader["Email"].ToString(),
+                                    password = reader["PASSWORD"].ToString(),
+                                    role = reader["ROLE"].ToString()
+                                });
+                            }
+                        }
+                    }
+
+                    connect.Close();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error fetching records: " + ex.Message);
+            }
+
+            return record;
+        }
+
+        public Register GetUserById(int id)
+        {
+            Register user = null;
+
+            using (SqlConnection connect = new SqlConnection(connection_string))
+            {
+                connect.Open();
+                string query = "SELECT * FROM Register WHERE REGISTERID = @ID";
+
+                SqlCommand cmd = new SqlCommand(query, connect);
+                cmd.Parameters.AddWithValue("@ID", id);
+
+                SqlDataReader reader = cmd.ExecuteReader();
+                if (reader.Read())
+                {
+                    user = new Register
+                    {
+                        Id = Convert.ToInt32(reader["REGISTERID"]),
+                        name = reader["NAME"].ToString(),
+                        email = reader["Email"].ToString(),
+                        role = reader["ROLE"].ToString()
+                    };
+                }
+            }
+            return user;
+        }
+
+        public bool UpdateUser(Register updatedUser)
+        {
+            using (SqlConnection connect = new SqlConnection(connection_string))
+            {
+                connect.Open();
+
+                string query = @"UPDATE Register 
+                         SET NAME = @NAME, Email = @EMAIL, ROLE = @ROLE 
+                         WHERE REGISTERID = @ID";
+
+                SqlCommand cmd = new SqlCommand(query, connect);
+                cmd.Parameters.AddWithValue("@ID", updatedUser.Id);
+                cmd.Parameters.AddWithValue("@NAME", updatedUser.name);
+                cmd.Parameters.AddWithValue("@EMAIL", updatedUser.email);
+                cmd.Parameters.AddWithValue("@ROLE", updatedUser.role);
+
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
     }
 }

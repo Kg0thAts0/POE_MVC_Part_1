@@ -1,0 +1,39 @@
+﻿@model List<POE_MVC_Part_1.Models.Register>
+@{
+    ViewData["Title"] = "Manage User";
+}
+
+<h2>Manage Users</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-info">@TempData["Message"]</div>
+}
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Edit</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.Id</td>
+                <td>@user.name</td>
+                <td>@user.email</td>
+                <td>@user.role</td>
+                <td>
+                    <a href="/HrUsers/EditUser/@user.Id" class="btn btn-warning">Edit</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a href="/Account/HR" class="btn btn-secondary">Back to Dashboard</a>
