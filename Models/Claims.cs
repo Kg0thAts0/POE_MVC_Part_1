@@ -13,11 +13,11 @@ namespace POE_MVC_Part_1.Models
         public string month { get; set; }
 
         [Required(ErrorMessage = "Hours worked is required.")]
-        [Range(1, 300, ErrorMessage = "Hours must be between 1 and 300.")]
+        [Range(1, 160, ErrorMessage = "Hours must be between 1 and 160.")]
         public int hours { get; set; }
 
         [Required(ErrorMessage = "Hourly rate is required.")]
-        [Range(1, 10000, ErrorMessage = "Hourly rate must be greater than 0.")]
+        [Range(1, 1000, ErrorMessage = "Hourly rate must be greater than 0.")]
         public decimal rate { get; set; }
 
 

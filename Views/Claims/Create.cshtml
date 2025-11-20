@@ -13,16 +13,15 @@
     <span asp-validation-for="month" class="text-danger"></span>
 
     <label asp-for="hours"></label>
-    <input asp-for="hours" class="form-control" type="number" placeholder="Enter total hours" />
+    <input asp-for="hours" id="hours" class="form-control" type="number" placeholder="Enter total hours" />
     <span asp-validation-for="hours" class="text-danger"></span>
 
     <label asp-for="rate"></label>
-    <input asp-for="rate" class="form-control" step="10.00" placeholder="Enter hourly rate" />
+    <input asp-for="rate" id="rate" class="form-control" step="10.00" placeholder="Enter hourly rate" />
     <span asp-validation-for="rate" class="text-danger"></span>
 
-    @* <label asp-for="totalAmount"></label>
-    <input asp-for="totalAmount" id="totalAmount" readonly="styled-input" />
-    <span asp-validation-for="totalAmount" class="text-danger"></span> *@
+    <label>Total Amount (R)</label>
+    <input id="totalAmount" class="form-control" readonly />
 
     <label asp-for="DocumentFile">Upload Supporting Document</label>
     <input asp-for="DocumentFile" type="file" accept=".pdf,.txt,.docx,.xlsx" placeholder="e.g.timesheet.pdf" />
@@ -33,4 +32,17 @@
     <button type="reset" class="btn btn-secondary">Clear the Document</button>
     <a href="/Account/Lecturer" class="btn btn-primary">Cancel</a>
 </form>
+
+<script>
+    function calculateTotal() {
+        let hours = parseFloat(document.getElementById("hours").value) || 0;
+        let rate = parseFloat(document.getElementById("rate").value) || 0;
+        let total = hours * rate;
+
+        document.getElementById("totalAmount").value = total.toFixed(2);
+    }
+
+    document.getElementById("hours").addEventListener("input", calculateTotal);
+    document.getElementById("rate").addEventListener("input", calculateTotal);
+</script>
 

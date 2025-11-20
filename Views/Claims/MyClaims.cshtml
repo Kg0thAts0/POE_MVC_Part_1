@@ -8,7 +8,7 @@
     string? role = ViewData["role"].ToString();
 }
 
-<h2>My Claims</h2>
+
 
 @if (TempData["SuccessMessage"] != null)
 {
@@ -17,6 +17,8 @@
 
 @if (role == "Lecturer")
 {
+    <h2>My Claims</h2>
+
 <table class="table table-bordered">
     <thead>
         <tr>
@@ -51,6 +53,7 @@
 }
 else if (role == "PC")
 {
+    <h2>Claims</h2>
     <table class="table table-bordered">
         <thead>
             <tr>
@@ -93,6 +96,7 @@ else if (role == "PC")
 
 }else if (role=="PM")
 {
+    <h2>Claims</h2>
     <table class="table table-bordered">
         <thead>
             <tr>
